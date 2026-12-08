@@ -59,6 +59,27 @@
       <span class="small" id="whoSaved"></span>
     </div>
     <div class="msg" id="loginMsg"></div>
+    <button id="guideBtn" style="margin-top:16px">&gt; キーの取り方ガイドを開く</button>
+    <div id="keyGuide" style="display:none; margin-top:14px; border-top:1px dashed var(--grn-dim); padding-top:12px">
+      <p class="note" style="margin-top:0">キーは Google の公式ページで取ります（無料・カード不要）。上から順にどうぞ。</p>
+      <label style="display:flex; gap:8px; align-items:flex-start; letter-spacing:0; font-size:14px; color:var(--grn)">
+        <input type="checkbox" class="gstep" /> <span>STEP 1：下のボタンで Google AI Studio のキー画面を開く</span></label>
+      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener"><button type="button">AI STUDIO を開く ↗</button></a>
+      <label style="display:flex; gap:8px; align-items:flex-start; letter-spacing:0; font-size:14px; color:var(--grn)">
+        <input type="checkbox" class="gstep" /> <span>STEP 2：あなたの Google アカウントでログインする</span></label>
+      <label style="display:flex; gap:8px; align-items:flex-start; letter-spacing:0; font-size:14px; color:var(--grn)">
+        <input type="checkbox" class="gstep" /> <span>STEP 3：初めての人は案内で「自分の APIキー」が自動発行されることがあります。そのキーをコピー</span></label>
+      <label style="display:flex; gap:8px; align-items:flex-start; letter-spacing:0; font-size:14px; color:var(--grn)">
+        <input type="checkbox" class="gstep" /> <span>STEP 4：キーが無い時は「Create API key（APIキーを作成）」で作ってコピー</span></label>
+      <label style="display:flex; gap:8px; align-items:flex-start; letter-spacing:0; font-size:14px; color:var(--grn)">
+        <input type="checkbox" class="gstep" /> <span>STEP 5：この画面に戻って、上の欄に貼り付けて CONNECT</span></label>
+      <p class="note">
+        ⚠ つまずきポイント<br/>
+        ・「無料で利用開始」は押さないでください（課金トライアルの入口で、このキットには不要です）<br/>
+        ・プロジェクトが選べない時は、AI Studio のダッシュボード → Projects → Import projects で取り込んでから作り直してください<br/>
+        ・キーはパスワードと同じです。SNSやチャットに貼らないでください
+      </p>
+    </div>
     <p class="note">
       キーはあなたのブラウザの中だけに保存され、外部に送信されません（キー確認のため Google のサーバーへ1回だけ問い合わせます）。<br/>
       キーの取り方は同梱の「セットアップガイド」を見てください。「無料で利用開始」は押さないでください。
@@ -197,6 +218,12 @@ document.querySelectorAll("[data-spd]").forEach(b => b.onclick = () => {
 });
 $("soundBtn").onclick = () => { soundOn = !soundOn; $("soundBtn").textContent = "SOUND: " + (soundOn ? "ON" : "OFF"); };
 $("endBtn").onclick = () => { queue = []; typeLine("", "\n=== SESSION TERMINATED ==="); $("status").textContent = "STATUS: ENDED"; };
+$("guideBtn").onclick = () => {
+  const g = $("keyGuide");
+  const open = g.style.display !== "none";
+  g.style.display = open ? "none" : "block";
+  $("guideBtn").textContent = open ? "> キーの取り方ガイドを開く" : "> キーの取り方ガイドを閉じる";
+};
 if(store.name && store.key){ /* 前回のログインがあれば自動で入る */ enterTerm(); }
 </script>
 </body>
