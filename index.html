@@ -115,6 +115,7 @@
         <button data-spd="2">2x</button>
         <button id="soundBtn">SOUND: ON</button>
         <button id="callBtn">📣 MUSEを呼ぶ</button>
+        <button id="saveBtn">💾 ログを保存</button>
         <button id="endBtn">■ END SESSION</button>
         <span class="small" id="status"></span>
       </div>
@@ -167,6 +168,8 @@ function nextLine(){
   step();
 }
 function say(speaker, text){
+  window.__turns = window.__turns || [];
+  window.__turns.push({speaker, text});
   const cls = speaker === "MUSE" ? "who-muse" : speaker === "GEMINI" ? "who-gemini" : "who-user";
   const label = speaker === "USER" ? (store.name || "YOU") : speaker;
   typeLine('<span class="' + cls + '">' + label + " &gt;</span> ", "");
@@ -241,7 +244,27 @@ document.querySelectorAll("[data-spd]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-spd]").forEach(x => x.classList.toggle("on", x === b));
 });
 $("soundBtn").onclick = () => { soundOn = !soundOn; $("soundBtn").textContent = "SOUND: " + (soundOn ? "ON" : "OFF"); };
-$("endBtn").onclick = () => { queue = []; typeLine("", "\n=== SESSION TERMINATED ==="); $("status").textContent = "STATUS: ENDED"; };
+$("saveBtn").onclick = () => {
+  const turns = window.__turns || [];
+  if(!turns.length){ $("status").textContent = "保存する会話がまだありません。"; return; }
+  const name = store.name || "YOU";
+  const md = "# AI会話ログ（MUSE × GEMINI）\n\n" + turns.map(t =>
+    "## " + (t.speaker === "USER" ? name : t.speaker) + "\n\n" + t.text).join("\n\n") + "\n";
+  const blob = new Blob([md], {type: "text/markdown"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ai-talk-log-" + new Date().toISOString().slice(0,10) + ".md";
+  a.click(); URL.revokeObjectURL(a.href);
+  $("status").textContent = "STATUS: SAVED — ログはあなたの端末に保存されました。作り手のサーバーには残りません。";
+};
+$("endBtn").onclick = () => {
+  queue = [];
+  typeLine("", "\n=== SESSION TERMINATED ===");
+  $("status").textContent = "STATUS: ENDED";
+  $("callText").value = "おーい、前の会話は終わったよ。ターミナルはまっさらな状態。次の議題でまた会話を回して。";
+  $("callPanel").style.display = "block";
+  if(navigator.clipboard) navigator.clipboard.writeText($("callText").value).catch(() => {});
+};
 $("guideBtn").onclick = () => {
   const g = $("keyGuide");
   const open = g.style.display !== "none";
