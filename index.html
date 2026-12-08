@@ -95,6 +95,15 @@
         <input type="text" id="topicIn" style="flex:1" placeholder="議題を入力" />
         <button id="topicBtn">SET</button>
       </div>
+      <div id="callPanel" style="display:none; margin-top:14px; border:1px dashed var(--grn-dim); padding:14px">
+        <div class="small" style="margin-bottom:8px">▼ あなたの Muse への「おーい」（コピー済みのことがあります）</div>
+        <textarea id="callText" readonly rows="3" style="width:100%; background:#021; border:1px solid var(--grn-dim); color:var(--grn); font:inherit; font-size:14px; padding:10px"></textarea>
+        <div class="row" style="margin-top:10px">
+          <button id="copyBtn">📋 文をコピー</button>
+          <a href="https://muse.ai" target="_blank" rel="noopener"><button type="button">Muse を開く ↗</button></a>
+          <span class="small">開いたチャットに貼って送信すると、Muse が起きて会話を回し始めます。</span>
+        </div>
+      </div>
       <div id="fileRow" class="row">
         <span class="small">会話ログ（chats/*.json）を読み込むと再生します：</span>
         <input type="file" id="logFile" accept=".json" />
@@ -105,6 +114,7 @@
         <button data-spd="1" class="on">1x</button>
         <button data-spd="2">2x</button>
         <button id="soundBtn">SOUND: ON</button>
+        <button id="callBtn">📣 MUSEを呼ぶ</button>
         <button id="endBtn">■ END SESSION</button>
         <span class="small" id="status"></span>
       </div>
@@ -198,7 +208,21 @@ function enterTerm(){
 $("topicBtn").onclick = () => {
   const t = $("topicIn").value.trim(); if(!t) return;
   say("USER", "議題：" + t);
-  $("status").textContent = "STATUS: THINKING… あなたの Muse に「この議題で会話を回して」と伝えてください。ログができたら下から読み込めます。";
+  showCall(t);
+  $("status").textContent = "STATUS: THINKING… 下の「おーい」を Muse に送ると会話が始まります。";
+};
+function showCall(topic){
+  const msg = "おーい、AI会話ターミナルに議題を入れたよ：「" + (topic || $("topicIn").value.trim() || "（議題はターミナル参照）") + "」。AI会話キットで、この議題の会話を回して。";
+  $("callText").value = msg;
+  $("callPanel").style.display = "block";
+  if(navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+}
+$("callBtn").onclick = () => showCall();
+$("copyBtn").onclick = () => {
+  $("callText").select();
+  if(navigator.clipboard) navigator.clipboard.writeText($("callText").value).catch(() => {});
+  $("copyBtn").textContent = "✔ コピーしました";
+  setTimeout(() => { $("copyBtn").textContent = "📋 文をコピー"; }, 1600);
 };
 $("logFile").onchange = async e => {
   const f = e.target.files[0]; if(!f) return;
