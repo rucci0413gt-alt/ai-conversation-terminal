@@ -92,13 +92,8 @@
       <div id="screen" class="glow"></div><span class="cursor" id="cur"></span>
       <div id="topicRow" class="row">
         <span>&gt; TOPIC:</span>
-        <input type="text" id="topicIn" style="flex:1" placeholder="議題を入力して Enter" />
+        <input type="text" id="topicIn" style="flex:1" placeholder="議題を入力" />
         <button id="topicBtn">SET</button>
-      </div>
-      <div id="replyRow" class="row" style="display:none; margin-top:10px">
-        <span>&gt; YOU:</span>
-        <input type="text" id="replyIn" style="flex:1" placeholder="Gemini に返信して Enter" />
-        <button id="replyBtn">SEND</button>
       </div>
       <div id="callPanel" style="display:none; margin-top:14px; border:1px dashed var(--grn-dim); padding:14px">
         <div class="small" style="margin-bottom:8px">▼ あなたの Muse への「おーい」（コピー済みのことがあります）</div>
@@ -124,7 +119,7 @@
         <span class="small" id="status"></span>
       </div>
     </div>
-    <p class="note">議題を入れた瞬間、あなたのキーで Gemini が即応答します（即時モード）。Muse の合流は「📣 MUSEを呼ぶ」から。合流すると本物の Muse × Gemini 会話になります。</p>
+    <p class="note">会話の中身は、あなたの Muse が gemini_bridge.py で Gemini と実際に会話して作ります。この画面はその再生と、あなたの参加（名前・議題）のためのものです。</p>
   </div>
 </div>
 
@@ -212,54 +207,15 @@ function enterTerm(){
 }
 
 // ---- session controls ----
-$("topicBtn").onclick = () => startTopic();
-$("topicIn").addEventListener("keydown", e => { if(e.key === "Enter") startTopic(); });
-function startTopic(){
+$("topicBtn").onclick = () => {
   const t = $("topicIn").value.trim(); if(!t) return;
   window.__topic = t;
   say("USER", "議題：" + t);
-  $("status").textContent = "STATUS: THINKING… GEMINI に接続中";
-  askGemini("議題は「" + t + "」。まずあなたの見解を会話らしく述べてください。最後に、相方のMuseか人間のユーザーへの問いかけを1つ添えてください。");
-}
-// ---- 即時モード：このページから Gemini を直接呼ぶ ----
-let gHist = [];
-const MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"];
-async function callGemini(model){
-  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": store.key },
-    body: JSON.stringify({ contents: gHist })
-  });
-  if(!r.ok) throw new Error("HTTP " + r.status);
-  const d = await r.json();
-  return (d.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
-}
-async function askGemini(userText){
-  gHist.push({ role: "user", parts: [{ text: userText }] });
-  let text = null, lastErr = null;
-  for(const m of MODELS){
-    try{ text = await callGemini(m); if(text) break; }catch(e){ lastErr = e; }
-  }
-  if(!text){
-    $("status").textContent = "STATUS: GEMINI に繋がりませんでした（" + (lastErr ? lastErr.message : "空応答") + "）。混雑のことがあるので、少し待って送り直してください。";
-    return;
-  }
-  gHist.push({ role: "model", parts: [{ text }] });
-  say("GEMINI", text);
-  $("replyRow").style.display = "flex";
-  $("status").textContent = "STATUS: TALKING — 続きは下の欄から。Muse の合流は「📣 MUSEを呼ぶ」から。";
-}
-$("replyBtn").onclick = () => sendReply();
-$("replyIn").addEventListener("keydown", e => { if(e.key === "Enter") sendReply(); });
-function sendReply(){
-  const t = $("replyIn").value.trim(); if(!t) return;
-  $("replyIn").value = "";
-  say("USER", t);
-  $("status").textContent = "STATUS: THINKING…";
-  askGemini(t);
-}
+  showCall(t);
+  $("status").textContent = "STATUS: THINKING… 下の「おーい」を Muse に送ると会話が始まります。";
+};
 function showCall(topic){
-  const msg = "おーい、AI会話ターミナルで「" + (topic || window.__topic || $("topicIn").value.trim() || "（議題はターミナル参照）") + "」についてGeminiと話し始めたよ。Museとして合流して、続きの会話を回して。";
+  const msg = "おーい、AI会話ターミナルに議題を入れたよ：「" + (topic || window.__topic || $("topicIn").value.trim() || "（議題はターミナル参照）") + "」。AI会話キットで、この議題の会話を回して。";
   $("callText").value = msg;
   $("callPanel").style.display = "block";
   if(navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
